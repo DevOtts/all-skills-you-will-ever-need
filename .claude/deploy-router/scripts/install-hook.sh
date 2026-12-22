@@ -5,16 +5,16 @@
 # no-op. Backs up each file to settings.json.bak-<UTCts> before the first edit.
 #
 # Usage: install-hook.sh [--check]     --check = report status per config dir, edit nothing.
-# Note: ~/.claude-acme and ~/.claude-loudr settings.json are SYMLINKS to ~/.claude's — the
+# Note: a ~/.claude-<profile> settings.json may be a SYMLINK to ~/.claude's — the
 # installer follows realpath and edits each REAL file exactly once.
 
 exec python3 - "$@" <<'PY'
-import json, os, sys, time
+import glob, json, os, sys, time
 
 check = "--check" in sys.argv
 GUARD = os.path.expanduser("~/.claude/skills/deploy-router/scripts/deploy-router-guard.mjs")
 ENTRY = {"matcher": "Bash", "hooks": [{"type": "command", "command": f"node {GUARD}"}]}
-dirs = ["~/.claude", "~/.claude-8ftools", "~/.claude-8fai", "~/.claude-acme", "~/.claude-loudr"]
+dirs = ["~/.claude"] + sorted(p.replace(os.path.expanduser("~"), "~", 1) for p in glob.glob(os.path.expanduser("~/.claude-*")) if os.path.isdir(p))
 if os.environ.get("CLAUDE_CONFIG_DIR"): dirs.append(os.environ["CLAUDE_CONFIG_DIR"])
 
 seen, results = set(), []

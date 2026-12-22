@@ -208,8 +208,8 @@ if mode == "d0":
 
 # ---- enumerate: per-config-root transcript sweep (fresh = mtime < 30 min)
 roots = sorted(set(
-    [os.path.expanduser(p) for p in
-     ["~/.claude", "~/.claude-8ftools", "~/.claude-loudr", "~/.claude-acme", "~/.claude-8fai"]]
+    # every Claude config root: ~/.claude and any ~/.claude-<profile> directory
+    [p for p in [os.path.expanduser("~/.claude")] + glob.glob(os.path.expanduser("~/.claude-*")) if os.path.isdir(p)]
     + ([os.environ["CLAUDE_CONFIG_DIR"]] if os.environ.get("CLAUDE_CONFIG_DIR") else [])))
 out["config_roots"] = roots
 enc = root.replace("/", "-").replace(".", "-")
